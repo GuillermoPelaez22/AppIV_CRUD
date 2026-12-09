@@ -15,4 +15,5 @@ db.sqlite3
 .vscode/
 
 # Secretos
-.env
+.envvenv/
+media/
