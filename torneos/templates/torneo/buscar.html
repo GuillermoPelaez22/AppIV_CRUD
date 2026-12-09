@@ -1,0 +1,13 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}
+    <h1>Torneos que contienen "{{ texto }}" en el nombre o la descripción</h1>
+{% endblock %}
+
+{% block contenido %}
+    {% for t in torneos %}
+        {% include 'torneo/torneo_buscado.html' %}
+    {% empty %}
+        <p>No hay torneos que contengan ese texto.</p>
+    {% endfor %}
+{% endblock %}

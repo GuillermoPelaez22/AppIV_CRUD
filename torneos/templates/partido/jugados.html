@@ -1,0 +1,13 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}
+    <h1>Partidos jugados entre {{ anyo_inicio }} y {{ anyo_fin }}</h1>
+{% endblock %}
+
+{% block contenido %}
+    {% for p in partidos %}
+        {% include 'partido/partido_jugado.html' %}
+    {% empty %}
+        <p>No hay partidos jugados en ese periodo.</p>
+    {% endfor %}
+{% endblock %}

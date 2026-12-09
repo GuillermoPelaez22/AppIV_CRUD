@@ -1,0 +1,13 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}
+    <h1>Usuarios que no están en ningún equipo</h1>
+{% endblock %}
+
+{% block contenido %}
+    {% for u in usuarios %}
+        {% include 'usuario/usuario_sin_equipo.html' %}
+    {% empty %}
+        <p>Todos los usuarios pertenecen a algún equipo.</p>
+    {% endfor %}
+{% endblock %}

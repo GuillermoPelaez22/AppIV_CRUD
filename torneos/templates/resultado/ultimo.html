@@ -1,0 +1,13 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}
+    <h1>Último resultado del torneo {{ id_torneo }}</h1>
+{% endblock %}
+
+{% block contenido %}
+    {% for r in resultados %}
+        {% include 'resultado/resultado.html' %}
+    {% empty %}
+        <p>Este torneo todavía no tiene resultados.</p>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}
+    <h1>Torneos</h1>
+{% endblock %}
+
+{% block contenido %}
+    {% for t in torneos %}
+        {% include 'torneo/torneo.html' %}
+    {% empty %}
+        <p>No hay torneos.</p>
+    {% endfor %}
+{% endblock %}

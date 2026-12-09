@@ -1,0 +1,13 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}
+    <h1>Inscripciones con "{{ texto }}" en las observaciones</h1>
+{% endblock %}
+
+{% block contenido %}
+    {% for i in inscripciones %}
+        {% include 'inscripcion/inscripcion.html' %}
+    {% empty %}
+        <p>No hay inscripciones con ese texto en las observaciones.</p>
+    {% endfor %}
+{% endblock %}

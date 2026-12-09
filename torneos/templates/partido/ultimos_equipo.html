@@ -1,0 +1,18 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}
+    <h1>Últimos partidos de {{ equipo.nombre }}</h1>
+{% endblock %}
+
+{% block contenido %}
+    <p>Fundado el {{ equipo.fecha_creacion|date:"d/m/Y" }} · Color: {{ equipo.color }}</p>
+    <p>Capitán: {{ equipo.capitan.nombre }} ({{ equipo.capitan.email }})</p>
+    <p>Teléfono: {{ equipo.capitan.perfilusuario.telefono }}</p>
+    <p>Nivel: {{ equipo.capitan.perfilusuario.get_nivel_display }}</p>
+
+    {% for p in partidos %}
+        {% include 'partido/partido_equipo.html' %}
+    {% empty %}
+        <p>Este equipo no ha jugado ningún partido.</p>
+    {% endfor %}
+{% endblock %}
