@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.db.models import Q, Prefetch, Count, Min, Max
-from .models import Torneo, Equipo, Partido, Resultado, Usuario, Inscripcion
-from .forms import DeporteForm
+from .models import Torneo, Equipo, Partido, Resultado, Usuario, Inscripcion, Deporte
+from .forms import DeporteForm, DeporteBuscarForm
 
 
 def index(request):
@@ -378,3 +378,22 @@ def deporte_crear(request):
     else:
         form = DeporteForm()
     return render(request, 'deporte/crear.html', {'form': form})
+
+def deporte_lista(request):
+    deportes = Deporte.objects.all().order_by('nombre')
+    form = DeporteBuscarForm(request.GET or None)
+
+    if form.is_bound and form.is_valid():
+        datos = form.cleaned_data
+        if datos['nombre']:
+            deportes = deportes.filter(nombre__icontains=datos['nombre'])
+        if datos['por_equipos']:
+            deportes = deportes.filter(por_equipos=(datos['por_equipos'] == 'si'))
+        if datos['jugadores_min'] is not None:
+            deportes = deportes.filter(
+                jugadores_por_equipo__gte=datos['jugadores_min'])
+    elif form.is_bound:
+        deportes = Deporte.objects.none()
+
+    return render(request, 'deporte/lista.html',
+                  {'form': form, 'deportes': deportes})

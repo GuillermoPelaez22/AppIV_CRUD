@@ -32,3 +32,34 @@ class DeporteForm(forms.ModelForm):
             self.add_error('jugadores_por_equipo',
                            'Un deporte por equipos necesita al menos 2 jugadores.')
         return cleaned
+    
+class DeporteBuscarForm(forms.Form):
+    OPCIONES = [('', 'Todos'), ('si', 'Por equipos'), ('no', 'Individual')]
+
+    nombre = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Nombre del deporte'}))
+    por_equipos = forms.ChoiceField(
+        required=False, choices=OPCIONES, widget=forms.Select)
+    jugadores_min = forms.IntegerField(
+        required=False, label='Jugadores por equipo (mínimo)',
+        widget=forms.NumberInput(attrs={'min': 1}))
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if nombre and len(nombre) < 2:
+            raise forms.ValidationError('Escribe al menos 2 letras para buscar.')
+        return nombre
+
+    def clean_jugadores_min(self):
+        minimo = self.cleaned_data['jugadores_min']
+        if minimo is not None and minimo < 1:
+            raise forms.ValidationError('El mínimo de jugadores debe ser 1 o más.')
+        return minimo
+
+    def clean(self):
+        cleaned = super().clean()
+        if not any([cleaned.get('nombre'), cleaned.get('por_equipos'),
+                    cleaned.get('jugadores_min') is not None]):
+            raise forms.ValidationError('Rellena al menos un campo para buscar.')
+        return cleaned

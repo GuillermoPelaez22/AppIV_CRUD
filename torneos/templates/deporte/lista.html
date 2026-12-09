@@ -1,0 +1,43 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}<h1>Deportes</h1>{% endblock %}
+
+{% block contenido %}
+<h2>Búsqueda avanzada</h2>
+<form method="get" novalidate>
+    {% if form.non_field_errors %}
+        <div class="errores">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    {% for campo in form %}
+        <div class="campo {% if campo.errors %}campo-error{% endif %}">
+            {{ campo.label_tag }}
+            {{ campo }}
+            {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+        </div>
+    {% endfor %}
+
+    <button type="submit">Buscar</button>
+    <a href="{% url 'deporte_lista' %}">Limpiar</a>
+</form>
+
+<p><a href="{% url 'deporte_crear' %}">+ Crear deporte</a></p>
+
+<table>
+    <thead>
+        <tr><th>Nombre</th><th>Por equipos</th><th>Jugadores</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+    {% for deporte in deportes %}
+        <tr>
+            <td>{{ deporte.nombre }}</td>
+            <td>{{ deporte.por_equipos|yesno:"Sí,No" }}</td>
+            <td>{{ deporte.jugadores_por_equipo }}</td>
+            <td></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4">No hay deportes que coincidan.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
