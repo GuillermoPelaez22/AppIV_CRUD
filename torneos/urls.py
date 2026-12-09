@@ -16,4 +16,6 @@ urlpatterns = [
     path('error/400/', views.mi_error_400, name='error_400'),
     path('error/403/', views.mi_error_403, name='error_403'),
     path('error/500/', views.mi_error_500, name='error_500'),
+    
+    path('deporte/crear/', views.deporte_crear, name='deporte_crear'),
 ]

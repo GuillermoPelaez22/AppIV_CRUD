@@ -1,6 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.db.models import Q, Prefetch, Count, Min, Max
 from .models import Torneo, Equipo, Partido, Resultado, Usuario, Inscripcion
+from .forms import DeporteForm
 
 
 def index(request):
@@ -367,3 +368,13 @@ def mi_error_404(request, exception=None):
 # Vista: página personalizada para el error 500 (error interno del servidor)
 def mi_error_500(request):
     return render(request, 'errores/500.html', status=500)
+
+def deporte_crear(request):
+    if request.method == 'POST':
+        form = DeporteForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('deporte_crear')
+    else:
+        form = DeporteForm()
+    return render(request, 'deporte/crear.html', {'form': form})
