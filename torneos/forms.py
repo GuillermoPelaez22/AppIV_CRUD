@@ -1,5 +1,5 @@
 from django import forms
-from .models import Deporte, Ubicacion, Usuario, Equipo, Torneo
+from .models import Deporte, Ubicacion, Usuario, Equipo, Torneo, Partido
 
 
 class DeporteForm(forms.ModelForm):
@@ -353,5 +353,73 @@ class TorneoBuscarForm(forms.Form):
         cleaned = super().clean()
         if not any([cleaned.get('nombre'), cleaned.get('deporte'),
                     cleaned.get('formato')]):
+            raise forms.ValidationError('Rellena al menos un campo para buscar.')
+        return cleaned
+    
+class PartidoForm(forms.ModelForm):
+    class Meta:
+        model = Partido
+        fields = ['torneo', 'equipo_local', 'equipo_visitante',
+                  'fecha_hora', 'jornada', 'estado', 'notas']
+        widgets = {
+            'torneo': forms.Select(),
+            'equipo_local': forms.Select(),
+            'equipo_visitante': forms.Select(),
+            # widget distinto de Partido
+            'fecha_hora': forms.DateTimeInput(
+                attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+            'jornada': forms.NumberInput(attrs={'min': 1}),
+            'estado': forms.Select(),
+            'notas': forms.Textarea(attrs={'rows': 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['fecha_hora'].input_formats = ['%Y-%m-%dT%H:%M']
+
+    def clean_jornada(self):
+        jornada = self.cleaned_data['jornada']
+        if jornada < 1:
+            raise forms.ValidationError('La jornada debe ser 1 o mayor.')
+        return jornada
+
+    def clean(self):
+        cleaned = super().clean()
+        local = cleaned.get('equipo_local')
+        visitante = cleaned.get('equipo_visitante')
+        torneo = cleaned.get('torneo')
+        fecha = cleaned.get('fecha_hora')
+
+        if local and visitante and local == visitante:
+            self.add_error('equipo_visitante',
+                           'El equipo local y el visitante no pueden ser el mismo.')
+
+        if torneo and fecha and fecha.date() < torneo.fecha_inicio:
+            self.add_error('fecha_hora',
+                           'El partido no puede ser antes del inicio del torneo '
+                           f'({torneo.fecha_inicio:%d/%m/%Y}).')
+        return cleaned
+
+
+class PartidoBuscarForm(forms.Form):
+    torneo = forms.ModelChoiceField(
+        required=False, queryset=Torneo.objects.all(),
+        empty_label='Todos', widget=forms.Select)
+    estado = forms.ChoiceField(
+        required=False, choices=[('', 'Todos')] + Partido.ESTADOS,
+        widget=forms.Select)
+    jornada = forms.IntegerField(
+        required=False, widget=forms.NumberInput(attrs={'min': 1}))
+
+    def clean_jornada(self):
+        jornada = self.cleaned_data['jornada']
+        if jornada is not None and jornada < 1:
+            raise forms.ValidationError('La jornada debe ser 1 o mayor.')
+        return jornada
+
+    def clean(self):
+        cleaned = super().clean()
+        if not any([cleaned.get('torneo'), cleaned.get('estado'),
+                    cleaned.get('jornada') is not None]):
             raise forms.ValidationError('Rellena al menos un campo para buscar.')
         return cleaned

@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Deporte, Ubicacion, Usuario, Equipo, Torneo
+from .models import Deporte, Ubicacion, Usuario, Equipo, Torneo, Partido
 from .forms import (DeporteForm, DeporteBuscarForm,
                     UbicacionForm, UbicacionBuscarForm,
                     UsuarioForm, UsuarioBuscarForm,
                     EquipoForm, EquipoBuscarForm,
-                    TorneoForm, TorneoBuscarForm)
+                    TorneoForm, TorneoBuscarForm,
+                    PartidoForm, PartidoBuscarForm)
 
 
 def index(request):
@@ -624,3 +625,56 @@ def torneo_eliminar(request, id_torneo):
         torneo.delete()
         return redirect('torneo_listado')
     return render(request, 'torneo/eliminar.html', {'torneo': torneo})
+
+def partido_listado(request):
+    partidos = (Partido.objects
+                .select_related('torneo', 'equipo_local', 'equipo_visitante')
+                .order_by('-fecha_hora'))
+    form = PartidoBuscarForm(request.GET or None)
+
+    if form.is_bound and form.is_valid():
+        datos = form.cleaned_data
+        if datos['torneo']:
+            partidos = partidos.filter(torneo=datos['torneo'])
+        if datos['estado']:
+            partidos = partidos.filter(estado=datos['estado'])
+        if datos['jornada'] is not None:
+            partidos = partidos.filter(jornada=datos['jornada'])
+    elif form.is_bound:
+        partidos = Partido.objects.none()
+
+    return render(request, 'partido/crud_lista.html',
+                  {'form': form, 'partidos': partidos})
+
+
+def partido_crear(request):
+    if request.method == 'POST':
+        form = PartidoForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('partido_listado')
+    else:
+        form = PartidoForm()
+    return render(request, 'partido/crear.html',
+                  {'form': form, 'titulo': 'Crear partido'})
+
+
+def partido_editar(request, id_partido):
+    partido = get_object_or_404(Partido, id=id_partido)
+    if request.method == 'POST':
+        form = PartidoForm(request.POST, instance=partido)
+        if form.is_valid():
+            form.save()
+            return redirect('partido_listado')
+    else:
+        form = PartidoForm(instance=partido)
+    return render(request, 'partido/crear.html',
+                  {'form': form, 'titulo': f'Editar partido: {partido}'})
+
+
+def partido_eliminar(request, id_partido):
+    partido = get_object_or_404(Partido, id=id_partido)
+    if request.method == 'POST':
+        partido.delete()
+        return redirect('partido_listado')
+    return render(request, 'partido/eliminar.html', {'partido': partido})

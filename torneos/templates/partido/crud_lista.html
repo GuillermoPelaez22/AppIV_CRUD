@@ -1,0 +1,49 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}<h1>Partidos</h1>{% endblock %}
+
+{% block contenido %}
+<h2>Búsqueda avanzada</h2>
+<form method="get" novalidate>
+    {% if form.non_field_errors %}
+        <div class="errores">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    {% for campo in form %}
+        <div class="campo {% if campo.errors %}campo-error{% endif %}">
+            {{ campo.label_tag }}
+            {{ campo }}
+            {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+        </div>
+    {% endfor %}
+
+    <button type="submit">Buscar</button>
+    <a href="{% url 'partido_listado' %}">Limpiar</a>
+</form>
+
+<p><a href="{% url 'partido_crear' %}">+ Crear partido</a></p>
+
+<table>
+    <thead>
+        <tr><th>Torneo</th><th>Local</th><th>Visitante</th><th>Fecha</th><th>Jornada</th><th>Estado</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+    {% for partido in partidos %}
+        <tr>
+            <td>{{ partido.torneo.nombre }}</td>
+            <td>{{ partido.equipo_local.nombre }}</td>
+            <td>{{ partido.equipo_visitante.nombre }}</td>
+            <td>{{ partido.fecha_hora|date:"d/m/Y H:i" }}</td>
+            <td>{{ partido.jornada }}</td>
+            <td>{{ partido.get_estado_display }}</td>
+            <td>
+                <a href="{% url 'partido_editar' partido.id %}">Editar</a>
+                <a href="{% url 'partido_eliminar' partido.id %}">Eliminar</a>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="7">No hay partidos que coincidan.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
