@@ -1,65 +1,137 @@
-# TorneoHub - Templates
+# TorneoHub · CRUD de 6 modelos (APP IV)
 
-## Estructura de plantillas
-- `includes/menu.html`: menú de navegación superior con los enlaces de la web.
-- `includes/pie.html`: pie de página.
-- `principal.html`: plantilla base. Incluye el menú y el pie con `{% include %}`, tiene los blocks `cabecera` y `contenido`, y carga `static/css/estilo.css`, `static/javascript/tutorial.js` y el logotipo `static/imagenes/imagen.svg` con `{% static %}`.
-- Todas las páginas heredan de `principal.html` con `{% extends %}`.
-- En las plantillas de lista, el contenido del `for` está en su propia plantilla incluida con `{% include %}`: `torneo/torneo.html`, `torneo/torneo_buscado.html`, `partido/partido_jugado.html`, `partido/partido_equipo.html`, `resultado/resultado.html`, `usuario/usuario_sin_equipo.html` e `inscripcion/inscripcion.html`.
+Autores: Guillermo Peláez Sánchez y Pedro (completa tu apellido)
+Repositorio: `<PEGA AQUÍ EL ENLACE DEL REPOSITORIO>`
 
-## Template tags usados
-| Tag | Dónde |
+## Cómo ejecutar el proyecto
+
+```bash
+git clone <ENLACE DEL REPOSITORIO>
+cd APP_IV_CRUD_GuillermoYPedro
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py generar_datos      # seeders (usa el comando que tengas)
+python manage.py runserver
+```
+
+Servidor local: `http://127.0.0.1:8000/`
+
+## Ramas
+
+Hay una rama por cada CRUD y todo está fusionado en `main`.
+
+| CRUD | Rama |
 |---|---|
-| `if-elif-else` | `torneo/torneo.html` (cuota de inscripción), `partido/partido_jugado.html` (quién gana) |
-| `for…empty` | todas las listas, por ejemplo `torneo/lista.html` |
-| `with` | `torneo/torneo.html`, `partido/partido_jugado.html` |
-| `cycle` | `torneo/torneo.html`, `partido/partido_jugado.html`, `usuario/usuario_sin_equipo.html` |
-| `firstof` | `torneo/torneo.html` (descripción) |
-| `include` | `principal.html` y las plantillas de lista |
-| `now` | `includes/pie.html` |
-| `url` | `includes/menu.html` e `index.html` |
+| Deporte | `crud_deporte` |
+| Ubicación | `crud_ubicacion` |
+| Usuario | `crud_usuario` |
+| Equipo | `crud_equipo` |
+| Torneo | `crud_torneo` |
+| Partido | `crud_partido` |
 
-## Operadores usados en los if
-| Operador | Dónde |
-|---|---|
-| `==` | `torneo/torneo.html` (cuota == 0), `inscripcion/inscripcion.html` |
-| `!=` | `inscripcion/inscripcion.html` (observaciones != '') |
-| `>` | `torneo/torneo.html` (total > 0), `partido/partido_jugado.html` |
-| `>=` | `torneo/torneo.html` (cuota alta, torneo completo) |
-| `<` | `partido/partido_jugado.html` (gana el visitante) |
-| `and` | `torneo/torneo.html`, `partido/partido_jugado.html`, `usuario/usuario_sin_equipo.html` |
-| `or` | `inscripcion/inscripcion.html` |
-| `not` | `usuario/usuario_sin_equipo.html`, `inscripcion/inscripcion.html` |
-| `in` | `torneo/torneo.html` ('copa' in nombre) |
+## Enlaces para comprobar cada CRUD
 
-## Template filters usados
-| Filtro | Dónde |
-|---|---|
-| `date` | fechas de todas las plantillas (`d/m/Y`, `d/m/Y H:i` y `j \d\e F \d\e Y`) |
-| `time` | `partido/partido_jugado.html` |
-| `upper` | `torneo/torneo.html` |
-| `lower` | `torneo/torneo.html`, `usuario/usuario_sin_equipo.html`, `inscripcion/inscripcion.html` |
-| `title` | `torneo/torneo.html`, `usuario/usuario_sin_equipo.html` |
-| `capfirst` | `usuario/usuario_sin_equipo.html`, `inscripcion/inscripcion.html` |
-| `length` | `torneo/torneo.html`, `partido/partido_jugado.html` |
-| `pluralize` | `torneo/torneo.html`, `partido/partido_jugado.html` |
-| `default` | `torneo/torneo.html`, `usuario/usuario_sin_equipo.html`, `inscripcion/inscripcion.html` |
-| `truncatechars` | `partido/partido_jugado.html`, `inscripcion/inscripcion.html` |
-| `join` | `inscripcion/inscripcion.html` |
-| `cut` | `usuario/usuario_sin_equipo.html`, `inscripcion/inscripcion.html` |
-| `linebreaksbr` | `usuario/usuario_sin_equipo.html` |
-| `yesno` | `usuario/usuario_sin_equipo.html`, `inscripcion/inscripcion.html` |
-| `floatformat` | `torneo/torneo.html`, `usuario/usuario_sin_equipo.html` |
+Para editar y eliminar, pulsa los enlaces "Editar" y "Eliminar" de cada fila del listado.
 
-## Formato de fechas
-Se usa `date` con `d/m/Y` para fechas, `d/m/Y H:i` para fecha y hora, y `j \d\e F \d\e Y` (por ejemplo, "15 de marzo de 2026") en la lista de torneos. En `settings.py`: `LANGUAGE_CODE = 'es'` y `TIME_ZONE = 'Europe/Madrid'`.
+| Modelo | Listado y búsqueda avanzada | Crear | Editar | Eliminar |
+|---|---|---|---|---|
+| Deporte | `/deporte/` | `/deporte/crear/` | `/deporte/<id>/editar/` | `/deporte/<id>/eliminar/` |
+| Ubicación | `/ubicacion/` | `/ubicacion/crear/` | `/ubicacion/<id>/editar/` | `/ubicacion/<id>/eliminar/` |
+| Usuario | `/usuario/` | `/usuario/crear/` | `/usuario/<id>/editar/` | `/usuario/<id>/eliminar/` |
+| Equipo | `/equipo/` | `/equipo/crear/` | `/equipo/<id>/editar/` | `/equipo/<id>/eliminar/` |
+| Torneo | `/torneo/listado/` | `/torneo/crear/` | `/torneo/<id>/editar/` | `/torneo/<id>/eliminar/` |
+| Partido | `/partido/listado/` | `/partido/crear/` | `/partido/<id>/editar/` | `/partido/<id>/eliminar/` |
 
-## Cómo probar el proyecto
-    python3 -m venv venv
-    source venv/bin/activate
-    pip install -r requirements.txt
-    python manage.py migrate
-    python manage.py loaddata datos
-    python manage.py runserver
+## Widgets (uno distinto por modelo)
 
-Después, abrir http://127.0.0.1:8000/
+| Modelo | Formulario | Campo | Widget |
+|---|---|---|---|
+| Deporte | Crear / editar | `descripcion` | `Textarea` |
+| Ubicación | Crear / editar | `deportes` | `CheckboxSelectMultiple` |
+| Usuario | Crear / editar | `fecha_nacimiento` | `DateInput` (`type="date"`) |
+| Equipo | Crear / editar | `miembros` | `SelectMultiple` |
+| Torneo | Crear / editar | `formato` | `RadioSelect` |
+| Partido | Crear / editar | `fecha_hora` | `DateTimeInput` (`type="datetime-local"`) |
+
+Otros widgets usados en los formularios: `TextInput`, `NumberInput`, `EmailInput`, `TimeInput`, `Select`, `ClearableFileInput`.
+
+## Validaciones
+
+Los errores se muestran junto a cada campo (y los de varios campos, encima del formulario). Todas están en `torneos/forms.py`. El formulario de eliminar no lleva validaciones.
+
+### Deporte
+Crear / editar (`DeporteForm`):
+- `nombre`: mínimo 3 caracteres y único.
+- `jugadores_por_equipo`: mínimo 1.
+- Si el deporte es por equipos, mínimo 2 jugadores por equipo.
+
+Búsqueda (`DeporteBuscarForm`) por **nombre, por equipos y jugadores mínimos**:
+- Nombre: mínimo 2 letras si se rellena.
+- Jugadores mínimos: 1 o más.
+- Hay que rellenar al menos un campo.
+
+### Ubicación
+Crear / editar (`UbicacionForm`):
+- `nombre`: mínimo 3 caracteres.
+- `capacidad`: mayor que 0.
+- `latitud`: entre -90 y 90.
+- `deportes`: al menos uno seleccionado.
+
+Búsqueda (`UbicacionBuscarForm`) por **nombre, capacidad mínima y deporte**:
+- Capacidad mínima: 1 o más.
+- Hay que rellenar al menos un campo.
+
+### Usuario
+Crear / editar (`UsuarioForm`):
+- `nombre`: mínimo 3 caracteres.
+- `email`: único y sin dominios de correo desechable.
+- `fecha_nacimiento`: no futura y edad mínima de 14 años.
+
+Búsqueda (`UsuarioBuscarForm`) por **nombre, correo y estado**:
+- Nombre: mínimo 2 caracteres. Correo: mínimo 3 caracteres.
+- Hay que rellenar al menos un campo.
+
+### Equipo
+Crear / editar (`EquipoForm`):
+- `nombre`: mínimo 3 caracteres.
+- `fecha_creacion`: no puede ser futura.
+- `capitan`: tiene que estar entre los `miembros`.
+- `escudo`: solo imágenes (lo comprueba Pillow) y máximo 2 MB.
+
+Búsqueda (`EquipoBuscarForm`) por **nombre, color y estado**:
+- Nombre: mínimo 2 caracteres. Color: mínimo 3 caracteres.
+- Hay que rellenar al menos un campo.
+
+### Torneo
+Crear / editar (`TorneoForm`):
+- `nombre`: mínimo 3 caracteres.
+- `max_participantes`: entre 2 y 64.
+- `fecha_inicio`: no puede ser pasada (al editar solo se exige si se cambia la fecha).
+- `cuota_inscripcion`: no negativa.
+- `codigo_invitacion`: mínimo 4 caracteres y único; obligatorio si el torneo no es público.
+- `reglamento`: solo PDF y máximo 5 MB.
+
+Búsqueda (`TorneoBuscarForm`) por **nombre, deporte y formato**:
+- Nombre: mínimo 2 caracteres.
+- Hay que rellenar al menos un campo.
+
+### Partido
+Crear / editar (`PartidoForm`):
+- `jornada`: 1 o más.
+- `equipo_local` y `equipo_visitante`: no pueden ser el mismo equipo.
+- `fecha_hora`: no puede ser anterior a la fecha de inicio del torneo.
+
+Búsqueda (`PartidoBuscarForm`) por **torneo, estado y jornada**:
+- Jornada: 1 o más.
+- Hay que rellenar al menos un campo.
+
+## Imágenes y archivos (punto extra)
+
+- **Escudo del equipo** (`Equipo.escudo`, `ImageField`): se sube en el formulario de crear/editar equipo y se ve en la columna "Escudo" del listado (`/equipo/`).
+- **Reglamento del torneo** (`Torneo.reglamento`, `FileField`, solo PDF): se sube en el formulario de crear/editar torneo y se abre con el enlace "Ver PDF" del listado (`/torneo/listado/`).
+
+Configuración: `MEDIA_URL = '/media/'` y `MEDIA_ROOT = BASE_DIR / 'media'` en `settings.py`, y `static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)` en `torneohub/urls.py`. Los formularios con archivos usan `enctype="multipart/form-data"` y la vista recibe `request.FILES`. Los archivos subidos se guardan en `media/` (carpeta ignorada por git).
+
+Para probarlo: entra en `/equipo/crear/` y sube una imagen de escudo; entra en `/torneo/crear/` y sube un PDF como reglamento.
