@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q, Prefetch, Count, Min, Max
 from .models import Torneo, Equipo, Partido, Resultado, Usuario, Inscripcion, Deporte
 from .forms import DeporteForm, DeporteBuscarForm
@@ -377,7 +377,8 @@ def deporte_crear(request):
             return redirect('deporte_crear')
     else:
         form = DeporteForm()
-    return render(request, 'deporte/crear.html', {'form': form})
+    return render(request, 'deporte/crear.html',
+              {'form': form, 'titulo': 'Crear deporte'})
 
 def deporte_lista(request):
     deportes = Deporte.objects.all().order_by('nombre')
@@ -397,3 +398,22 @@ def deporte_lista(request):
 
     return render(request, 'deporte/lista.html',
                   {'form': form, 'deportes': deportes})
+    
+def deporte_editar(request, id_deporte):
+    deporte = get_object_or_404(Deporte, id=id_deporte)
+    if request.method == 'POST':
+        form = DeporteForm(request.POST, instance=deporte)
+        if form.is_valid():
+            form.save()
+            return redirect('deporte_lista')
+    else:
+        form = DeporteForm(instance=deporte)
+    return render(request, 'deporte/crear.html',
+                  {'form': form, 'titulo': f'Editar deporte: {deporte.nombre}'})
+        
+def deporte_eliminar(request, id_deporte):
+    deporte = get_object_or_404(Deporte, id=id_deporte)
+    if request.method == 'POST':
+        deporte.delete()
+        return redirect('deporte_lista')
+    return render(request, 'deporte/eliminar.html', {'deporte': deporte})

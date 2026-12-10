@@ -3,7 +3,7 @@
 {% block cabecera %}<h1>Deporte</h1>{% endblock %}
 
 {% block contenido %}
-<h2>Crear deporte</h2>
+<h2>{{ titulo }}</h2>
 
 <form method="post" novalidate>
     {% csrf_token %}

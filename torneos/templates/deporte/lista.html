@@ -32,7 +32,8 @@
             <td>{{ deporte.nombre }}</td>
             <td>{{ deporte.por_equipos|yesno:"Sí,No" }}</td>
             <td>{{ deporte.jugadores_por_equipo }}</td>
-            <td></td>
+            <td><a href="{% url 'deporte_editar' deporte.id %}">Editar</a>
+                <a href="{% url 'deporte_eliminar' deporte.id %}">Eliminar</a></td>
         </tr>
     {% empty %}
         <tr><td colspan="4">No hay deportes que coincidan.</td></tr>
