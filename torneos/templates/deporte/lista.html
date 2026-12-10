@@ -29,7 +29,6 @@
     </thead>
     <tbody>
     {% for deporte in deportes %}
-        <tr>
             <td>{{ deporte.nombre }}</td>
             <td>{{ deporte.por_equipos|yesno:"Sí,No" }}</td>
             <td>{{ deporte.jugadores_por_equipo }}</td>
