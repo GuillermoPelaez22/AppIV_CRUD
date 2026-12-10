@@ -36,4 +36,9 @@ urlpatterns = [
     path('equipo/crear/', views.equipo_crear, name='equipo_crear'),
     path('equipo/<int:id_equipo>/editar/', views.equipo_editar, name='equipo_editar'),
     path('equipo/<int:id_equipo>/eliminar/', views.equipo_eliminar, name='equipo_eliminar'),
+    
+    path('torneo/listado/', views.torneo_listado, name='torneo_listado'),
+    path('torneo/crear/', views.torneo_crear, name='torneo_crear'),
+    path('torneo/<int:id_torneo>/editar/', views.torneo_editar, name='torneo_editar'),
+    path('torneo/<int:id_torneo>/eliminar/', views.torneo_eliminar, name='torneo_eliminar'),
 ]

@@ -1,0 +1,15 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}<h1>Torneos</h1>{% endblock %}
+
+{% block contenido %}
+<h2>Eliminar torneo</h2>
+<p>¿Seguro que quieres eliminar <strong>{{ torneo.nombre }}</strong>?</p>
+<p>Se borrarán también sus inscripciones, sus reglas, sus partidos y sus resultados.</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Sí, eliminar</button>
+    <a href="{% url 'torneo_listado' %}">Cancelar</a>
+</form>
+{% endblock %}

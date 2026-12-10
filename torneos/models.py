@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import FileExtensionValidator
 
 
 class Deporte(models.Model):
@@ -85,6 +86,9 @@ class Torneo(models.Model):
     sede = models.ForeignKey(
         Ubicacion, on_delete=models.CASCADE, related_name='torneos')
     equipos = models.ManyToManyField(Equipo, through='Inscripcion')
+    reglamento = models.FileField(
+        upload_to='reglamentos/', null=True, blank=True,
+        validators=[FileExtensionValidator(allowed_extensions=['pdf'])])
 
     def __str__(self):
         return self.nombre

@@ -1,10 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Q, Prefetch, Count, Min, Max
-from .models import Deporte, Ubicacion, Usuario, Equipo
+from .models import Deporte, Ubicacion, Usuario, Equipo, Torneo
 from .forms import (DeporteForm, DeporteBuscarForm,
                     UbicacionForm, UbicacionBuscarForm,
                     UsuarioForm, UsuarioBuscarForm,
-                    EquipoForm, EquipoBuscarForm)
+                    EquipoForm, EquipoBuscarForm,
+                    TorneoForm, TorneoBuscarForm)
 
 
 def index(request):
@@ -573,3 +573,54 @@ def equipo_eliminar(request, id_equipo):
         equipo.delete()
         return redirect('equipo_lista')
     return render(request, 'equipo/eliminar.html', {'equipo': equipo})
+
+def torneo_listado(request):
+    torneos = Torneo.objects.select_related('deporte', 'sede').order_by('nombre')
+    form = TorneoBuscarForm(request.GET or None)
+
+    if form.is_bound and form.is_valid():
+        datos = form.cleaned_data
+        if datos['nombre']:
+            torneos = torneos.filter(nombre__icontains=datos['nombre'])
+        if datos['deporte']:
+            torneos = torneos.filter(deporte=datos['deporte'])
+        if datos['formato']:
+            torneos = torneos.filter(formato=datos['formato'])
+    elif form.is_bound:
+        torneos = Torneo.objects.none()
+
+    return render(request, 'torneo/crud_lista.html',
+                  {'form': form, 'torneos': torneos})
+
+
+def torneo_crear(request):
+    if request.method == 'POST':
+        form = TorneoForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('torneo_listado')
+    else:
+        form = TorneoForm()
+    return render(request, 'torneo/crear.html',
+                  {'form': form, 'titulo': 'Crear torneo'})
+
+
+def torneo_editar(request, id_torneo):
+    torneo = get_object_or_404(Torneo, id=id_torneo)
+    if request.method == 'POST':
+        form = TorneoForm(request.POST, request.FILES, instance=torneo)
+        if form.is_valid():
+            form.save()
+            return redirect('torneo_listado')
+    else:
+        form = TorneoForm(instance=torneo)
+    return render(request, 'torneo/crear.html',
+                  {'form': form, 'titulo': f'Editar torneo: {torneo.nombre}'})
+
+
+def torneo_eliminar(request, id_torneo):
+    torneo = get_object_or_404(Torneo, id=id_torneo)
+    if request.method == 'POST':
+        torneo.delete()
+        return redirect('torneo_listado')
+    return render(request, 'torneo/eliminar.html', {'torneo': torneo})

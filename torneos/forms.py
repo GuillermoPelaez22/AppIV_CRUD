@@ -1,5 +1,5 @@
 from django import forms
-from .models import Deporte, Ubicacion, Usuario, Equipo
+from .models import Deporte, Ubicacion, Usuario, Equipo, Torneo
 
 
 class DeporteForm(forms.ModelForm):
@@ -263,5 +263,95 @@ class EquipoBuscarForm(forms.Form):
         cleaned = super().clean()
         if not any([cleaned.get('nombre'), cleaned.get('color'),
                     cleaned.get('activo')]):
+            raise forms.ValidationError('Rellena al menos un campo para buscar.')
+        return cleaned
+    
+class TorneoForm(forms.ModelForm):
+    class Meta:
+        model = Torneo
+        fields = ['nombre', 'descripcion', 'formato', 'fecha_inicio',
+                  'hora_partidos', 'max_participantes', 'es_publico',
+                  'codigo_invitacion', 'cuota_inscripcion', 'reglamento',
+                  'deporte', 'organizador', 'sede']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'placeholder': 'Nombre del torneo'}),
+            'descripcion': forms.Textarea(attrs={'rows': 3}),
+            # widget distinto de Torneo
+            'formato': forms.RadioSelect(),
+            'fecha_inicio': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'hora_partidos': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'),
+            'max_participantes': forms.NumberInput(attrs={'min': 2, 'max': 64}),
+            'codigo_invitacion': forms.TextInput(attrs={'placeholder': 'Mín. 4 caracteres'}),
+            'cuota_inscripcion': forms.NumberInput(attrs={'step': '0.01', 'min': 0}),
+            'reglamento': forms.ClearableFileInput(attrs={'accept': 'application/pdf'}),
+        }
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if len(nombre) < 3:
+            raise forms.ValidationError('El nombre debe tener al menos 3 caracteres.')
+        return nombre
+
+    def clean_max_participantes(self):
+        maximo = self.cleaned_data['max_participantes']
+        if maximo < 2 or maximo > 64:
+            raise forms.ValidationError('Los participantes deben estar entre 2 y 64.')
+        return maximo
+
+    def clean_fecha_inicio(self):
+        fecha = self.cleaned_data['fecha_inicio']
+        # Solo exigimos fecha futura al crear o al cambiar la fecha
+        if fecha and fecha < date.today() and (
+                not self.instance.pk or 'fecha_inicio' in self.changed_data):
+            raise forms.ValidationError('La fecha de inicio no puede ser pasada.')
+        return fecha
+
+    def clean_cuota_inscripcion(self):
+        cuota = self.cleaned_data['cuota_inscripcion']
+        if cuota is not None and cuota < 0:
+            raise forms.ValidationError('La cuota no puede ser negativa.')
+        return cuota
+
+    def clean_codigo_invitacion(self):
+        codigo = self.cleaned_data.get('codigo_invitacion')
+        if codigo and len(codigo.strip()) < 4:
+            raise forms.ValidationError('El código debe tener al menos 4 caracteres.')
+        return codigo.strip() if codigo else codigo
+
+    def clean_reglamento(self):
+        archivo = self.cleaned_data.get('reglamento')
+        if archivo and hasattr(archivo, 'size') and archivo.size > 5 * 1024 * 1024:
+            raise forms.ValidationError('El reglamento no puede pesar más de 5 MB.')
+        return archivo
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('es_publico') is False and not cleaned.get('codigo_invitacion'):
+            self.add_error('codigo_invitacion',
+                           'Un torneo privado necesita un código de invitación.')
+        return cleaned
+
+
+class TorneoBuscarForm(forms.Form):
+    nombre = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Nombre del torneo'}))
+    deporte = forms.ModelChoiceField(
+        required=False, queryset=Deporte.objects.all(),
+        empty_label='Todos', widget=forms.Select)
+    formato = forms.ChoiceField(
+        required=False, choices=[('', 'Todos')] + Torneo.FORMATOS,
+        widget=forms.Select)
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if nombre and len(nombre) < 2:
+            raise forms.ValidationError('Escribe al menos 2 letras para buscar.')
+        return nombre
+
+    def clean(self):
+        cleaned = super().clean()
+        if not any([cleaned.get('nombre'), cleaned.get('deporte'),
+                    cleaned.get('formato')]):
             raise forms.ValidationError('Rellena al menos un campo para buscar.')
         return cleaned

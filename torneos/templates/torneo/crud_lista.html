@@ -1,0 +1,53 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}<h1>Torneos</h1>{% endblock %}
+
+{% block contenido %}
+<h2>Búsqueda avanzada</h2>
+<form method="get" novalidate>
+    {% if form.non_field_errors %}
+        <div class="errores">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    {% for campo in form %}
+        <div class="campo {% if campo.errors %}campo-error{% endif %}">
+            {{ campo.label_tag }}
+            {{ campo }}
+            {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+        </div>
+    {% endfor %}
+
+    <button type="submit">Buscar</button>
+    <a href="{% url 'torneo_listado' %}">Limpiar</a>
+</form>
+
+<p><a href="{% url 'torneo_crear' %}">+ Crear torneo</a></p>
+
+<table>
+    <thead>
+        <tr><th>Nombre</th><th>Deporte</th><th>Formato</th><th>Inicio</th><th>Sede</th><th>Reglamento</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+    {% for torneo in torneos %}
+        <tr>
+            <td>{{ torneo.nombre }}</td>
+            <td>{{ torneo.deporte.nombre }}</td>
+            <td>{{ torneo.get_formato_display }}</td>
+            <td>{{ torneo.fecha_inicio|date:"d/m/Y" }}</td>
+            <td>{{ torneo.sede.nombre }}</td>
+            <td>
+                {% if torneo.reglamento %}
+                    <a href="{{ torneo.reglamento.url }}" target="_blank">Ver PDF</a>
+                {% else %}—{% endif %}
+            </td>
+            <td>
+                <a href="{% url 'torneo_editar' torneo.id %}">Editar</a>
+                <a href="{% url 'torneo_eliminar' torneo.id %}">Eliminar</a>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="7">No hay torneos que coincidan.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
