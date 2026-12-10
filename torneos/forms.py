@@ -1,5 +1,5 @@
 from django import forms
-from .models import Deporte
+from .models import Deporte, Ubicacion
 
 
 class DeporteForm(forms.ModelForm):
@@ -61,5 +61,66 @@ class DeporteBuscarForm(forms.Form):
         cleaned = super().clean()
         if not any([cleaned.get('nombre'), cleaned.get('por_equipos'),
                     cleaned.get('jugadores_min') is not None]):
+            raise forms.ValidationError('Rellena al menos un campo para buscar.')
+        return cleaned
+    
+class UbicacionForm(forms.ModelForm):
+    class Meta:
+        model = Ubicacion
+        fields = ['nombre', 'direccion', 'capacidad', 'latitud', 'deportes']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'placeholder': 'Ej: Polideportivo Norte'}),
+            'direccion': forms.TextInput(),
+            'capacidad': forms.NumberInput(attrs={'min': 1}),
+            'latitud': forms.NumberInput(attrs={'step': 'any'}),
+            'deportes': forms.CheckboxSelectMultiple(),   # widget distinto de Ubicacion
+        }
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if len(nombre) < 3:
+            raise forms.ValidationError('El nombre debe tener al menos 3 caracteres.')
+        return nombre
+
+    def clean_capacidad(self):
+        capacidad = self.cleaned_data['capacidad']
+        if capacidad is not None and capacidad <= 0:
+            raise forms.ValidationError('La capacidad debe ser mayor que 0.')
+        return capacidad
+
+    def clean_latitud(self):
+        latitud = self.cleaned_data['latitud']
+        if latitud is not None and not -90 <= latitud <= 90:
+            raise forms.ValidationError('La latitud debe estar entre -90 y 90.')
+        return latitud
+
+    def clean_deportes(self):
+        deportes = self.cleaned_data['deportes']
+        if not deportes:
+            raise forms.ValidationError('Selecciona al menos un deporte.')
+        return deportes
+
+
+class UbicacionBuscarForm(forms.Form):
+    nombre = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Nombre de la ubicación'}))
+    capacidad_min = forms.IntegerField(
+        required=False, label='Capacidad mínima',
+        widget=forms.NumberInput(attrs={'min': 1}))
+    deporte = forms.ModelChoiceField(
+        required=False, queryset=Deporte.objects.all(),
+        empty_label='Todos', widget=forms.Select)
+
+    def clean_capacidad_min(self):
+        minimo = self.cleaned_data['capacidad_min']
+        if minimo is not None and minimo < 1:
+            raise forms.ValidationError('La capacidad mínima debe ser 1 o más.')
+        return minimo
+
+    def clean(self):
+        cleaned = super().clean()
+        if not any([cleaned.get('nombre'), cleaned.get('capacidad_min') is not None,
+                    cleaned.get('deporte')]):
             raise forms.ValidationError('Rellena al menos un campo para buscar.')
         return cleaned

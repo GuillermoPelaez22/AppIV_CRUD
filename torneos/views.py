@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q, Prefetch, Count, Min, Max
-from .models import Torneo, Equipo, Partido, Resultado, Usuario, Inscripcion, Deporte
-from .forms import DeporteForm, DeporteBuscarForm
+from .models import Torneo, Equipo, Partido, Resultado, Usuario, Inscripcion, Deporte, Ubicacion
+from .forms import (DeporteForm, DeporteBuscarForm,
+                    UbicacionForm, UbicacionBuscarForm)
 
 
 def index(request):
@@ -417,3 +418,54 @@ def deporte_eliminar(request, id_deporte):
         deporte.delete()
         return redirect('deporte_lista')
     return render(request, 'deporte/eliminar.html', {'deporte': deporte})
+
+def ubicacion_lista(request):
+    ubicaciones = Ubicacion.objects.prefetch_related('deportes').order_by('nombre')
+    form = UbicacionBuscarForm(request.GET or None)
+
+    if form.is_bound and form.is_valid():
+        datos = form.cleaned_data
+        if datos['nombre']:
+            ubicaciones = ubicaciones.filter(nombre__icontains=datos['nombre'])
+        if datos['capacidad_min'] is not None:
+            ubicaciones = ubicaciones.filter(capacidad__gte=datos['capacidad_min'])
+        if datos['deporte']:
+            ubicaciones = ubicaciones.filter(deportes=datos['deporte'])
+    elif form.is_bound:
+        ubicaciones = Ubicacion.objects.none()
+
+    return render(request, 'ubicacion/lista.html',
+                  {'form': form, 'ubicaciones': ubicaciones})
+
+
+def ubicacion_crear(request):
+    if request.method == 'POST':
+        form = UbicacionForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('ubicacion_lista')
+    else:
+        form = UbicacionForm()
+    return render(request, 'ubicacion/crear.html',
+                  {'form': form, 'titulo': 'Crear ubicación'})
+
+
+def ubicacion_editar(request, id_ubicacion):
+    ubicacion = get_object_or_404(Ubicacion, id=id_ubicacion)
+    if request.method == 'POST':
+        form = UbicacionForm(request.POST, instance=ubicacion)
+        if form.is_valid():
+            form.save()
+            return redirect('ubicacion_lista')
+    else:
+        form = UbicacionForm(instance=ubicacion)
+    return render(request, 'ubicacion/crear.html',
+                  {'form': form, 'titulo': f'Editar ubicación: {ubicacion.nombre}'})
+
+
+def ubicacion_eliminar(request, id_ubicacion):
+    ubicacion = get_object_or_404(Ubicacion, id=id_ubicacion)
+    if request.method == 'POST':
+        ubicacion.delete()
+        return redirect('ubicacion_lista')
+    return render(request, 'ubicacion/eliminar.html', {'ubicacion': ubicacion})

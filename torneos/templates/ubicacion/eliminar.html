@@ -1,0 +1,15 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}<h1>Deporte</h1>{% endblock %}
+
+{% block contenido %}
+<h2>Eliminar ubicación</h2>
+<p>¿Seguro que quieres eliminar <strong>{{ ubicacion.nombre }}</strong>?</p>
+<p>Se borrarán también los torneos que se juegan en esta sede y todo lo que dependa de ellos.</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Sí, eliminar</button>
+    <a href="{% url 'ubicacion_lista' %}">Cancelar</a>
+</form>
+{% endblock %}

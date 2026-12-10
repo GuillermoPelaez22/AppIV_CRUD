@@ -21,4 +21,9 @@ urlpatterns = [
     path('deporte/', views.deporte_lista, name='deporte_lista'),
     path('deporte/<int:id_deporte>/editar/', views.deporte_editar, name='deporte_editar'),
     path('deporte/<int:id_deporte>/eliminar/', views.deporte_eliminar, name='deporte_eliminar'),
+    
+    path('ubicacion/', views.ubicacion_lista, name='ubicacion_lista'),
+    path('ubicacion/crear/', views.ubicacion_crear, name='ubicacion_crear'),
+    path('ubicacion/<int:id_ubicacion>/editar/', views.ubicacion_editar, name='ubicacion_editar'),
+    path('ubicacion/<int:id_ubicacion>/eliminar/', views.ubicacion_eliminar, name='ubicacion_eliminar'),
 ]
