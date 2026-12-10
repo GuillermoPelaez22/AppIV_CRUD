@@ -1,8 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q, Prefetch, Count, Min, Max
-from .models import Torneo, Equipo, Partido, Resultado, Usuario, Inscripcion, Deporte, Ubicacion
+from .models import Deporte, Ubicacion, Usuario
 from .forms import (DeporteForm, DeporteBuscarForm,
-                    UbicacionForm, UbicacionBuscarForm)
+                    UbicacionForm, UbicacionBuscarForm,
+                    UsuarioForm, UsuarioBuscarForm)
 
 
 def index(request):
@@ -469,3 +470,54 @@ def ubicacion_eliminar(request, id_ubicacion):
         ubicacion.delete()
         return redirect('ubicacion_lista')
     return render(request, 'ubicacion/eliminar.html', {'ubicacion': ubicacion})
+
+def usuario_lista(request):
+    usuarios = Usuario.objects.all().order_by('nombre')
+    form = UsuarioBuscarForm(request.GET or None)
+
+    if form.is_bound and form.is_valid():
+        datos = form.cleaned_data
+        if datos['nombre']:
+            usuarios = usuarios.filter(nombre__icontains=datos['nombre'])
+        if datos['email']:
+            usuarios = usuarios.filter(email__icontains=datos['email'])
+        if datos['activo']:
+            usuarios = usuarios.filter(activo=(datos['activo'] == 'si'))
+    elif form.is_bound:
+        usuarios = Usuario.objects.none()
+
+    return render(request, 'usuario/lista.html',
+                  {'form': form, 'usuarios': usuarios})
+
+
+def usuario_crear(request):
+    if request.method == 'POST':
+        form = UsuarioForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('usuario_lista')
+    else:
+        form = UsuarioForm()
+    return render(request, 'usuario/crear.html',
+                  {'form': form, 'titulo': 'Crear usuario'})
+
+
+def usuario_editar(request, id_usuario):
+    usuario = get_object_or_404(Usuario, id=id_usuario)
+    if request.method == 'POST':
+        form = UsuarioForm(request.POST, instance=usuario)
+        if form.is_valid():
+            form.save()
+            return redirect('usuario_lista')
+    else:
+        form = UsuarioForm(instance=usuario)
+    return render(request, 'usuario/crear.html',
+                  {'form': form, 'titulo': f'Editar usuario: {usuario.nombre}'})
+
+
+def usuario_eliminar(request, id_usuario):
+    usuario = get_object_or_404(Usuario, id=id_usuario)
+    if request.method == 'POST':
+        usuario.delete()
+        return redirect('usuario_lista')
+    return render(request, 'usuario/eliminar.html', {'usuario': usuario})

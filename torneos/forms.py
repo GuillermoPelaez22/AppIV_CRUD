@@ -1,5 +1,5 @@
 from django import forms
-from .models import Deporte, Ubicacion
+from .models import Deporte, Ubicacion, Usuario
 
 
 class DeporteForm(forms.ModelForm):
@@ -122,5 +122,73 @@ class UbicacionBuscarForm(forms.Form):
         cleaned = super().clean()
         if not any([cleaned.get('nombre'), cleaned.get('capacidad_min') is not None,
                     cleaned.get('deporte')]):
+            raise forms.ValidationError('Rellena al menos un campo para buscar.')
+        return cleaned
+    
+class UsuarioForm(forms.ModelForm):
+    class Meta:
+        model = Usuario
+        fields = ['nombre', 'email', 'fecha_nacimiento', 'activo']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'placeholder': 'Nombre completo'}),
+            'email': forms.EmailInput(attrs={'placeholder': 'correo@ejemplo.com'}),
+            # widget distinto de Usuario
+            'fecha_nacimiento': forms.DateInput(attrs={'type': 'date'},
+                                                format='%Y-%m-%d'),
+        }
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if len(nombre) < 3:
+            raise forms.ValidationError('El nombre debe tener al menos 3 caracteres.')
+        return nombre
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].lower()
+        dominios_prohibidos = ['mailinator.com', 'tempmail.com', '10minutemail.com']
+        if email.split('@')[-1] in dominios_prohibidos:
+            raise forms.ValidationError('No se admiten correos desechables.')
+        return email
+
+    def clean_fecha_nacimiento(self):
+        fecha = self.cleaned_data['fecha_nacimiento']
+        if fecha:
+            hoy = date.today()
+            edad = hoy.year - fecha.year - (
+                (hoy.month, hoy.day) < (fecha.month, fecha.day))
+            if fecha > hoy:
+                raise forms.ValidationError('La fecha de nacimiento no puede ser futura.')
+            if edad < 14:
+                raise forms.ValidationError('El usuario debe tener al menos 14 años.')
+        return fecha
+
+
+class UsuarioBuscarForm(forms.Form):
+    ESTADOS = [('', 'Todos'), ('si', 'Activos'), ('no', 'Inactivos')]
+
+    nombre = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Nombre del usuario'}))
+    email = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Parte del correo'}))
+    activo = forms.ChoiceField(required=False, choices=ESTADOS, widget=forms.Select)
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if nombre and len(nombre) < 2:
+            raise forms.ValidationError('Escribe al menos 2 letras en el nombre.')
+        return nombre
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip()
+        if email and len(email) < 3:
+            raise forms.ValidationError('Escribe al menos 3 caracteres del correo.')
+        return email
+
+    def clean(self):
+        cleaned = super().clean()
+        if not any([cleaned.get('nombre'), cleaned.get('email'),
+                    cleaned.get('activo')]):
             raise forms.ValidationError('Rellena al menos un campo para buscar.')
         return cleaned
