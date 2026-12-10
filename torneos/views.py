@@ -1,9 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q, Prefetch, Count, Min, Max
-from .models import Deporte, Ubicacion, Usuario
+from .models import Deporte, Ubicacion, Usuario, Equipo
 from .forms import (DeporteForm, DeporteBuscarForm,
                     UbicacionForm, UbicacionBuscarForm,
-                    UsuarioForm, UsuarioBuscarForm)
+                    UsuarioForm, UsuarioBuscarForm,
+                    EquipoForm, EquipoBuscarForm)
 
 
 def index(request):
@@ -521,3 +522,54 @@ def usuario_eliminar(request, id_usuario):
         usuario.delete()
         return redirect('usuario_lista')
     return render(request, 'usuario/eliminar.html', {'usuario': usuario})
+
+def equipo_lista(request):
+    equipos = Equipo.objects.select_related('capitan').order_by('nombre')
+    form = EquipoBuscarForm(request.GET or None)
+
+    if form.is_bound and form.is_valid():
+        datos = form.cleaned_data
+        if datos['nombre']:
+            equipos = equipos.filter(nombre__icontains=datos['nombre'])
+        if datos['color']:
+            equipos = equipos.filter(color__icontains=datos['color'])
+        if datos['activo']:
+            equipos = equipos.filter(activo=(datos['activo'] == 'si'))
+    elif form.is_bound:
+        equipos = Equipo.objects.none()
+
+    return render(request, 'equipo/lista.html',
+                  {'form': form, 'equipos': equipos})
+
+
+def equipo_crear(request):
+    if request.method == 'POST':
+        form = EquipoForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            return redirect('equipo_lista')
+    else:
+        form = EquipoForm()
+    return render(request, 'equipo/crear.html',
+                  {'form': form, 'titulo': 'Crear equipo'})
+
+
+def equipo_editar(request, id_equipo):
+    equipo = get_object_or_404(Equipo, id=id_equipo)
+    if request.method == 'POST':
+        form = EquipoForm(request.POST, request.FILES, instance=equipo)
+        if form.is_valid():
+            form.save()
+            return redirect('equipo_lista')
+    else:
+        form = EquipoForm(instance=equipo)
+    return render(request, 'equipo/crear.html',
+                  {'form': form, 'titulo': f'Editar equipo: {equipo.nombre}'})
+
+
+def equipo_eliminar(request, id_equipo):
+    equipo = get_object_or_404(Equipo, id=id_equipo)
+    if request.method == 'POST':
+        equipo.delete()
+        return redirect('equipo_lista')
+    return render(request, 'equipo/eliminar.html', {'equipo': equipo})

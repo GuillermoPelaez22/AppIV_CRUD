@@ -31,4 +31,9 @@ urlpatterns = [
     path('usuario/crear/', views.usuario_crear, name='usuario_crear'),
     path('usuario/<int:id_usuario>/editar/', views.usuario_editar, name='usuario_editar'),
     path('usuario/<int:id_usuario>/eliminar/', views.usuario_eliminar, name='usuario_eliminar'),
+    
+    path('equipo/', views.equipo_lista, name='equipo_lista'),
+    path('equipo/crear/', views.equipo_crear, name='equipo_crear'),
+    path('equipo/<int:id_equipo>/editar/', views.equipo_editar, name='equipo_editar'),
+    path('equipo/<int:id_equipo>/eliminar/', views.equipo_eliminar, name='equipo_eliminar'),
 ]

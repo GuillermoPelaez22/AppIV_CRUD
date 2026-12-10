@@ -1,0 +1,15 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}<h1>Equipos</h1>{% endblock %}
+
+{% block contenido %}
+<h2>Eliminar equipo</h2>
+<p>¿Seguro que quieres eliminar <strong>{{ equipo.nombre }}</strong>?</p>
+<p>Se borrarán también sus inscripciones y sus partidos.</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Sí, eliminar</button>
+    <a href="{% url 'equipo_lista' %}">Cancelar</a>
+</form>
+{% endblock %}

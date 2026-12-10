@@ -1,0 +1,52 @@
+{% extends 'principal.html' %}
+
+{% block cabecera %}<h1>Equipos</h1>{% endblock %}
+
+{% block contenido %}
+<h2>Búsqueda avanzada</h2>
+<form method="get" novalidate>
+    {% if form.non_field_errors %}
+        <div class="errores">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    {% for campo in form %}
+        <div class="campo {% if campo.errors %}campo-error{% endif %}">
+            {{ campo.label_tag }}
+            {{ campo }}
+            {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+        </div>
+    {% endfor %}
+
+    <button type="submit">Buscar</button>
+    <a href="{% url 'equipo_lista' %}">Limpiar</a>
+</form>
+
+<p><a href="{% url 'equipo_crear' %}">+ Crear equipo</a></p>
+
+<table>
+    <thead>
+        <tr><th>Escudo</th><th>Nombre</th><th>Color</th><th>Capitán</th><th>Activo</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+    {% for equipo in equipos %}
+        <tr>
+            <td>
+                {% if equipo.escudo %}
+                    <img src="{{ equipo.escudo.url }}" alt="Escudo de {{ equipo.nombre }}" width="50">
+                {% else %}—{% endif %}
+            </td>
+            <td>{{ equipo.nombre }}</td>
+            <td>{{ equipo.color|default:"—" }}</td>
+            <td>{{ equipo.capitan.nombre }}</td>
+            <td>{{ equipo.activo|yesno:"Sí,No" }}</td>
+            <td>
+                <a href="{% url 'equipo_editar' equipo.id %}">Editar</a>
+                <a href="{% url 'equipo_eliminar' equipo.id %}">Eliminar</a>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">No hay equipos que coincidan.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

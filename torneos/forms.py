@@ -1,5 +1,5 @@
 from django import forms
-from .models import Deporte, Ubicacion, Usuario
+from .models import Deporte, Ubicacion, Usuario, Equipo
 
 
 class DeporteForm(forms.ModelForm):
@@ -189,6 +189,79 @@ class UsuarioBuscarForm(forms.Form):
     def clean(self):
         cleaned = super().clean()
         if not any([cleaned.get('nombre'), cleaned.get('email'),
+                    cleaned.get('activo')]):
+            raise forms.ValidationError('Rellena al menos un campo para buscar.')
+        return cleaned
+    
+class EquipoForm(forms.ModelForm):
+    class Meta:
+        model = Equipo
+        fields = ['nombre', 'fecha_creacion', 'color', 'activo',
+                  'escudo', 'capitan', 'miembros']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'placeholder': 'Nombre del equipo'}),
+            'fecha_creacion': forms.DateInput(attrs={'type': 'date'},
+                                              format='%Y-%m-%d'),
+            'color': forms.TextInput(attrs={'placeholder': 'Ej: rojo'}),
+            'escudo': forms.ClearableFileInput(attrs={'accept': 'image/*'}),
+            'capitan': forms.Select(),
+            # widget distinto de Equipo
+            'miembros': forms.SelectMultiple(attrs={'size': 6}),
+        }
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if len(nombre) < 3:
+            raise forms.ValidationError('El nombre debe tener al menos 3 caracteres.')
+        return nombre
+
+    def clean_fecha_creacion(self):
+        fecha = self.cleaned_data['fecha_creacion']
+        if fecha and fecha > date.today():
+            raise forms.ValidationError('La fecha de creación no puede ser futura.')
+        return fecha
+
+    def clean_escudo(self):
+        escudo = self.cleaned_data.get('escudo')
+        if escudo and hasattr(escudo, 'size') and escudo.size > 2 * 1024 * 1024:
+            raise forms.ValidationError('El escudo no puede pesar más de 2 MB.')
+        return escudo
+
+    def clean(self):
+        cleaned = super().clean()
+        capitan = cleaned.get('capitan')
+        miembros = cleaned.get('miembros')
+        if capitan and miembros is not None and capitan not in miembros:
+            self.add_error('miembros', 'El capitán debe estar entre los miembros.')
+        return cleaned
+
+
+class EquipoBuscarForm(forms.Form):
+    ESTADOS = [('', 'Todos'), ('si', 'Activos'), ('no', 'Inactivos')]
+
+    nombre = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Nombre del equipo'}))
+    color = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Color'}))
+    activo = forms.ChoiceField(required=False, choices=ESTADOS, widget=forms.Select)
+
+    def clean_nombre(self):
+        nombre = self.cleaned_data['nombre'].strip()
+        if nombre and len(nombre) < 2:
+            raise forms.ValidationError('Escribe al menos 2 letras en el nombre.')
+        return nombre
+
+    def clean_color(self):
+        color = self.cleaned_data['color'].strip()
+        if color and len(color) < 3:
+            raise forms.ValidationError('Escribe al menos 3 letras en el color.')
+        return color
+
+    def clean(self):
+        cleaned = super().clean()
+        if not any([cleaned.get('nombre'), cleaned.get('color'),
                     cleaned.get('activo')]):
             raise forms.ValidationError('Rellena al menos un campo para buscar.')
         return cleaned

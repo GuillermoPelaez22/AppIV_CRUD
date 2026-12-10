@@ -54,6 +54,7 @@ class Equipo(models.Model):
     fecha_creacion = models.DateField()
     color = models.CharField(max_length=20, blank=True)
     activo = models.BooleanField(default=True)
+    escudo = models.ImageField(upload_to='escudos/', null=True, blank=True)
     capitan = models.ForeignKey(
         Usuario, on_delete=models.CASCADE, related_name='equipos_capitaneados')
     miembros = models.ManyToManyField(Usuario, related_name='equipos')
